@@ -1,0 +1,21 @@
+GERADOR DE CURRÍCULO - ÍCONE NO PC (Windows)
+
+1) Extraia esta pasta para um lugar fixo, por exemplo:
+   C:\Users\SEU_USUARIO\Documents\Gerador de Curriculo
+   (não deixe dentro da pasta Downloads nem abra direto do .zip)
+
+2) Clique com o botão direito em "index.html" > Mostrar mais opções >
+   Enviar para > Área de trabalho (criar atalho).
+
+3) Na área de trabalho, clique com o botão direito no atalho > Propriedades >
+   botão "Alterar ícone..." > "Procurar..." > escolha "Curriculo.ico"
+   (está nesta pasta) > OK > OK.
+
+4) Renomeie o atalho para "Gerador de Currículo".
+
+5) (Opcional) Para fixar na barra de tarefas ou no Iniciar:
+   botão direito no atalho > Mostrar mais opções > Fixar na barra de tarefas.
+
+Dica: se o app estiver publicado na internet (ex.: GitHub Pages), abra o
+link no Chrome ou no Edge e clique no ícone "Instalar" na barra de endereço.
+Ele vira um programa no PC com este ícone automaticamente, sem os passos acima.

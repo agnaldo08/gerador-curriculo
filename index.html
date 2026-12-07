@@ -1,0 +1,1554 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Gerador de Currículo</title>
+<meta name="theme-color" content="#1b3763">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Currículo">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+<style>
+  :root{
+    --app-bg:#eef1f4;
+    --panel-bg:#ffffff;
+    --panel-border:#d7dce2;
+    --text-main:#1e2733;
+    --text-muted:#5c6773;
+    --accent:#1f3a5f;
+    --accent-hover:#16293f;
+    --danger:#b23b3b;
+    --danger-hover:#8f2e2e;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    background:var(--app-bg);
+    color:var(--text-main);
+  }
+  .app{
+    display:grid;
+    grid-template-columns:420px 1fr;
+    min-height:100vh;
+  }
+
+  /* ---------- SIDEBAR / FORM ---------- */
+  .sidebar{
+    background:var(--panel-bg);
+    border-right:1px solid var(--panel-border);
+    padding:24px 26px 80px;
+    overflow-y:auto;
+    max-height:100vh;
+  }
+  .sidebar h1{font-size:20px;margin:0 0 4px;letter-spacing:-0.01em;}
+  .sidebar .subtitle{font-size:13px;color:var(--text-muted);margin:0 0 18px;}
+
+  .template-switch{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:10px;
+    background:#f4f6f9;
+    border:1px solid #e1e6ec;
+    border-radius:8px;
+    padding:10px 12px;
+    margin-bottom:22px;
+  }
+  .template-switch .label{font-size:12.5px;color:var(--text-muted);}
+  .template-switch .name{font-size:13.5px;font-weight:700;color:var(--text-main);}
+  .btn-change-tpl{
+    font-size:12px;
+    color:var(--accent);
+    background:#fff;
+    border:1px solid #cfd6dd;
+    border-radius:6px;
+    padding:6px 10px;
+    cursor:pointer;
+    white-space:nowrap;
+  }
+  .btn-change-tpl:hover{background:#f0f4f8;}
+
+  .field-group{margin-bottom:22px;padding-bottom:22px;border-bottom:1px solid #eef0f2;}
+  .field-group:last-of-type{border-bottom:none;}
+  .field-group h2{font-size:12px;text-transform:uppercase;letter-spacing:0.06em;color:var(--accent);margin:0 0 12px;font-weight:700;}
+  label{display:block;font-size:12.5px;color:var(--text-muted);margin:10px 0 4px;}
+  label:first-child{margin-top:0;}
+  .periodo-tipos{display:flex;gap:6px;margin-bottom:6px;}
+  .periodo-tipo{flex:1;font-size:11.5px;padding:7px 6px;border:1px solid #cfd6dd;border-radius:6px;background:#fff;color:var(--text-muted);cursor:pointer;line-height:1.25;}
+  .periodo-tipo.ativo{border-color:var(--accent);background:#eef3f9;color:var(--accent);font-weight:600;}
+  input[type=number]{width:100%;padding:8px 10px;font-size:13.5px;border:1px solid #cfd6dd;border-radius:6px;font-family:inherit;color:var(--text-main);background:#fbfcfd;}
+  input[type=number]:focus{outline:none;border-color:var(--accent);background:#fff;}
+  input:disabled{opacity:0.5;}
+  input[type=text], input[type=email], textarea{
+    width:100%;padding:8px 10px;font-size:13.5px;border:1px solid #cfd6dd;border-radius:6px;
+    font-family:inherit;color:var(--text-main);background:#fbfcfd;
+  }
+  input[type=text]:focus, input[type=email]:focus, textarea:focus{outline:none;border-color:var(--accent);background:#fff;}
+  select{
+    width:100%;padding:8px 10px;font-size:13.5px;border:1px solid #cfd6dd;border-radius:6px;
+    font-family:inherit;color:var(--text-main);background:#fbfcfd;
+  }
+  select:focus{outline:none;border-color:var(--accent);background:#fff;}
+  textarea{resize:vertical;min-height:56px;line-height:1.4;}
+  .row2{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+  .photo-drop{display:flex;align-items:center;gap:12px;margin-top:4px;}
+  .photo-preview-mini{
+    width:51px;height:68px;border:1px dashed #b7bfc7;border-radius:4px;
+    display:flex;align-items:center;justify-content:center;font-size:9px;color:var(--text-muted);
+    background:#f4f6f8;overflow:hidden;flex-shrink:0;
+  }
+  .photo-preview-mini img{width:100%;height:100%;object-fit:cover;}
+  .btn-file{font-size:12.5px;padding:7px 12px;border-radius:6px;border:1px solid #cfd6dd;background:#fff;cursor:pointer;}
+  .btn-remove-photo{font-size:12px;color:var(--danger);background:none;border:none;cursor:pointer;padding:0;}
+  .hint-small{font-size:11.5px;color:var(--text-muted);margin-top:6px;}
+
+  .list-item{border:1px solid #e3e7eb;border-radius:8px;padding:12px 12px 6px;margin-bottom:10px;background:#fbfcfd;}
+  .list-item-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:2px;}
+  .list-item-header span{font-size:11.5px;font-weight:700;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.04em;}
+  .btn-remove{font-size:12px;color:var(--danger);background:none;border:none;cursor:pointer;padding:2px 4px;}
+  .btn-remove:hover{color:var(--danger-hover);text-decoration:underline;}
+  .btn-add{font-size:13px;color:var(--accent);background:none;border:1px dashed #b9c4d0;border-radius:6px;padding:8px 10px;width:100%;cursor:pointer;margin-top:2px;}
+  .btn-add:hover{background:#f2f5f9;border-color:var(--accent);}
+  .actions{position:sticky;bottom:0;background:var(--panel-bg);padding-top:14px;margin-top:6px;}
+  .btn-primary{width:100%;padding:12px;background:var(--accent);color:#fff;border:none;border-radius:8px;font-size:14.5px;font-weight:600;cursor:pointer;}
+  .btn-primary:hover{background:var(--accent-hover);}
+  .btn-primary:disabled{opacity:0.6;cursor:default;}
+  .btn-secondary-link{
+    display:block;width:100%;text-align:center;background:none;border:none;
+    color:var(--text-muted);font-size:12px;padding:8px;cursor:pointer;text-decoration:underline;
+  }
+  .btn-secondary-link:hover{color:var(--accent);}
+
+  /* ---------- PREVIEW ---------- */
+  .preview-pane{padding:40px 40px 80px;display:flex;justify-content:center;align-items:flex-start;}
+  .page{
+    width:794px;min-height:300px;background:#fff;box-shadow:0 4px 18px rgba(30,39,51,0.14);
+    padding:46px 56px 50px;font-family:'Gill Sans MT','Gill Sans',Calibri,'Trebuchet MS',sans-serif;color:#000;font-size:10.5pt;
+  }
+  .cv-header{border-bottom:none;padding-bottom:0;margin-bottom:0.6em;}
+  .cv-name{font-size:1.4286em;font-weight:700;letter-spacing:0.02em;text-transform:uppercase;text-align:center;}
+  .cv-dados-wrap{position:relative;}
+  .cv-photo{position:absolute;top:0;right:0;width:6.64em;height:8.86em;border:none;object-fit:cover;}
+  .cv-bar{background:transparent;border:none;border-bottom:3px solid #000;text-align:left;font-weight:700;font-size:1em;letter-spacing:0.02em;padding:0 0 0.29em;margin:1.14em 0 0.71em;}
+  .cv-section{font-size:1em;line-height:1.55;}
+  .cv-line{margin:1px 0;}
+  .cv-line b{font-weight:700;}
+  .cv-line::before, .cv-list-plain li::before{content:"▸ ";}
+  .cv-dados-wrap .cv-line{font-size:1.1905em;}
+  .cv-wa{width:1.05em;height:1.05em;vertical-align:-0.2em;margin-left:0.35em;}
+  .wa-check{display:flex;align-items:center;gap:4px;font-size:12px;margin:0;white-space:nowrap;color:var(--text-muted);cursor:pointer;}
+  .wa-check input{width:auto;margin:0;}
+  .cv-empresa-destaque{font-weight:700;font-size:1.1905em;text-transform:uppercase;}
+  .cv-exp-block{margin-bottom:0.71em;}
+  .cv-exp-block:last-child{margin-bottom:0;}
+  .cv-list-plain{margin:0;padding:0;list-style:none;}
+  .cv-list-plain li{margin:1px 0;}
+  .cv-closing{margin-top:1em;font-size:1em;line-height:1.55;}
+  .cv-section-block{margin:0;}
+
+  /* modo compacto: usado só quando o conteúdo não cabe em 1 página com letra legível */
+  .page.compacto .cv-section, .page.compacto .cv-closing{line-height:1.3;}
+  .page.compacto .cv-bar{margin-top:0.75em !important;margin-bottom:0.45em !important;}
+  .page.compacto .cv-header{margin-bottom:0.5em;}
+  .page.compacto .cv-exp-block{margin-bottom:0.35em;}
+  .page.compacto .cv-closing{margin-top:0.6em;}
+
+  /* ---------- TEMPLATE: EXECUTIVO ---------- */
+  .page[data-template="executivo"] .cv-name{color:#1f3a5f;letter-spacing:0.06em;}
+  .page[data-template="executivo"] .cv-photo{border:2px solid #1f3a5f;}
+  .page[data-template="executivo"] .cv-bar{background:#1f3a5f;border:1px solid #1f3a5f;color:#fff;letter-spacing:0.05em;text-align:center;}
+
+  /* ---------- TEMPLATE: MINIMALISTA ---------- */
+  .page[data-template="minimalista"]{font-family:Helvetica,Arial,sans-serif;}
+  .page[data-template="minimalista"] .cv-name{font-weight:600;letter-spacing:0.08em;}
+  .page[data-template="minimalista"] .cv-photo{border:1px solid #ccc;}
+  .page[data-template="minimalista"] .cv-bar{
+    background:transparent;border:none;border-bottom:1.5px solid #000;
+    text-align:left;padding:0 0 0.21em;margin:1.57em 0 0.71em;letter-spacing:0.1em;font-size:0.917em;
+  }
+
+  /* ---------- TEMPLATE: EDITORIAL ---------- */
+  .page[data-template="editorial"]{font-family:Georgia,"Times New Roman",serif;}
+  .page[data-template="editorial"] .cv-name{color:#7a2e2e;letter-spacing:0.04em;font-weight:700;}
+  .page[data-template="editorial"] .cv-photo{border:1px solid #7a2e2e;}
+  .page[data-template="editorial"] .cv-bar{
+    background:transparent;color:#7a2e2e;border:none;border-top:1px solid #7a2e2e;border-bottom:1px solid #7a2e2e;
+    padding:0.29em 0;margin:1.14em 0 0.64em;letter-spacing:0.08em;text-align:center;
+  }
+
+
+  /* ---------- TEMPLATE: MODERNO (verde-petróleo, faixa lateral) ---------- */
+  .page[data-template="moderno"] .cv-name{color:#0f5c63;letter-spacing:0.03em;}
+  .page[data-template="moderno"] .cv-photo{border:2px solid #0f5c63;}
+  .page[data-template="moderno"] .cv-bar{background:#e8f3f3;color:#0f5c63;border:none;border-left:5px solid #0f5c63;padding:0.3em 0.6em;letter-spacing:0.06em;}
+  .page[data-template="moderno"] .cv-line::before, .page[data-template="moderno"] .cv-list-plain li::before{content:"• ";color:#0f5c63;}
+
+  /* ---------- TEMPLATE: ELEGANTE (preto e dourado, serifado) ---------- */
+  .page[data-template="elegante"]{font-family:Georgia,"Times New Roman",serif;}
+  .page[data-template="elegante"] .cv-name{letter-spacing:0.14em;font-weight:400;font-size:1.6em;}
+  .page[data-template="elegante"] .cv-photo{border:1px solid #b08d3c;}
+  .page[data-template="elegante"] .cv-bar{border:none;text-align:center;color:#8a6d2b;letter-spacing:0.18em;font-weight:400;padding:0;
+    display:flex;align-items:center;gap:0.8em;}
+  .page[data-template="elegante"] .cv-bar::before, .page[data-template="elegante"] .cv-bar::after{content:"";flex:1;border-bottom:1px solid #b08d3c;}
+  .page[data-template="elegante"] .cv-line::before, .page[data-template="elegante"] .cv-list-plain li::before{content:"◆ ";color:#b08d3c;font-size:0.7em;vertical-align:0.1em;}
+
+  /* ---------- TEMPLATE: CORPORATIVO (cinza-grafite) ---------- */
+  .page[data-template="corporativo"]{font-family:Arial,Helvetica,sans-serif;}
+  .page[data-template="corporativo"] .cv-name{color:#2f3640;letter-spacing:0.04em;}
+  .page[data-template="corporativo"] .cv-photo{border:1px solid #2f3640;}
+  .page[data-template="corporativo"] .cv-bar{background:#e4e7eb;color:#2f3640;border:none;border-bottom:2px solid #2f3640;padding:0.3em 0.6em;letter-spacing:0.05em;}
+  .page[data-template="corporativo"] .cv-line::before, .page[data-template="corporativo"] .cv-list-plain li::before{content:"■ ";color:#2f3640;font-size:0.65em;vertical-align:0.15em;}
+
+  /* ---------- TEMPLATE: CRIATIVO (roxo, títulos em etiqueta) ---------- */
+  .page[data-template="criativo"] .cv-name{color:#5b2a86;letter-spacing:0.05em;}
+  .page[data-template="criativo"] .cv-photo{border:3px solid #5b2a86;border-radius:8px;}
+  .page[data-template="criativo"] .cv-bar{display:inline-block;background:#5b2a86;color:#fff;border:none;border-radius:999px;padding:0.25em 1em;letter-spacing:0.06em;}
+  .page[data-template="criativo"] .cv-line::before, .page[data-template="criativo"] .cv-list-plain li::before{content:"● ";color:#9b6fc7;font-size:0.75em;vertical-align:0.1em;}
+
+  /* ---------- TEMPLATE: TECNOLÓGICO (azul vivo) ---------- */
+  .page[data-template="tecnologico"]{font-family:Verdana,Geneva,sans-serif;}
+  .page[data-template="tecnologico"] .cv-name{color:#0a6fb0;letter-spacing:0.02em;}
+  .page[data-template="tecnologico"] .cv-photo{border:2px solid #0a6fb0;}
+  .page[data-template="tecnologico"] .cv-bar{color:#0a6fb0;border:none;border-bottom:3px solid #0a6fb0;padding:0 0 0.2em;letter-spacing:0.04em;}
+  .page[data-template="tecnologico"] .cv-bar::before{content:"› ";}
+  .page[data-template="tecnologico"] .cv-line::before, .page[data-template="tecnologico"] .cv-list-plain li::before{content:"› ";color:#0a6fb0;font-weight:700;}
+
+  /* ---------- TEMPLATE: NATURAL (verde suave) ---------- */
+  .page[data-template="natural"] .cv-name{color:#2e6b34;letter-spacing:0.04em;}
+  .page[data-template="natural"] .cv-photo{border:2px solid #6aa56f;border-radius:50%;}
+  .page[data-template="natural"] .cv-bar{background:transparent;color:#2e6b34;border:none;border-left:4px solid #6aa56f;border-bottom:1px solid #cfe3d0;padding:0.15em 0.6em;letter-spacing:0.05em;}
+  .page[data-template="natural"] .cv-line::before, .page[data-template="natural"] .cv-list-plain li::before{content:"✓ ";color:#4e8f54;}
+
+  /* nome do profissional sempre centralizado, em todos os modelos */
+  .page .cv-name{text-align:center !important;}
+
+  /* bullets stay off for the cleaner templates */
+  .page[data-template="minimalista"] .cv-line::before,
+  .page[data-template="minimalista"] .cv-list-plain li::before,
+  .page[data-template="editorial"] .cv-line::before,
+  .page[data-template="editorial"] .cv-list-plain li::before{content:"";}
+
+  .btn-danger-link{display:block;width:100%;text-align:center;background:none;border:none;color:var(--danger);font-size:12px;padding:6px;cursor:pointer;text-decoration:underline;}
+  .save-status{font-size:11.5px;color:var(--text-muted);text-align:center;margin-top:6px;min-height:14px;}
+  .gallery-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;}
+  .gallery-close{background:none;border:none;font-size:22px;line-height:1;color:var(--text-muted);cursor:pointer;padding:0 4px;}
+  .gallery-close:hover{color:var(--text-main);}
+  .tpl-card.active{border-color:var(--accent);box-shadow:0 0 0 2px rgba(31,58,95,0.15);}
+  .mobile-toggle{display:none;}
+
+  @media print{
+    body{background:#fff;}
+    .sidebar, .gallery-overlay, .crop-overlay, .mobile-toggle{display:none !important;}
+    .app{display:block;}
+    .preview-pane{padding:0 !important;margin:0 !important;display:block !important;}
+    .app{min-height:0 !important;}
+    /* PDF: distribui as seções uniformemente do topo ao rodapé, dentro das margens */
+    html, body{margin:0;}
+    .page{
+      box-shadow:none;width:100% !important;min-height:0;margin:0;padding:14mm 16mm !important;display:block;
+    }
+    .page > *{flex:0 0 auto;}
+    * { -webkit-print-color-adjust:exact !important; print-color-adjust:exact !important; color-adjust:exact !important; }
+    /* 1 página: distribui as seções do topo ao rodapé */
+    .page[data-paginas="1"]{min-height:296mm;display:flex;flex-direction:column;justify-content:space-between;}
+    /* margem 0: o navegador não tem onde imprimir data, título, endereço do arquivo e nº de página */
+    @page{size:A4;margin:0;}
+  }
+
+  @media (max-width:900px){
+    .app{grid-template-columns:1fr;}
+    .sidebar{max-height:none;border-right:none;border-bottom:1px solid var(--panel-border);}
+    .page{width:100%;padding:28px 20px;}
+    .preview-pane{padding:16px 10px 90px;}
+    .sidebar{padding:20px 16px 90px;}
+    /* no celular: mostra formulário OU currículo, alternando pelo botão flutuante */
+    body.show-preview .sidebar{display:none;}
+    body:not(.show-preview) .preview-pane{display:none;}
+    .gallery-grid{grid-template-columns:1fr 1fr;gap:10px;}
+    .tpl-card{padding:10px;}
+    .tpl-swatch{height:96px;}
+    .gallery-box{padding:22px 18px;}
+    .mobile-toggle{
+      display:block;position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:90;
+      background:var(--accent);color:#fff;border:none;border-radius:999px;padding:12px 22px;
+      font-size:14px;font-weight:600;box-shadow:0 6px 18px rgba(0,0,0,0.25);cursor:pointer;
+    }
+    .actions{bottom:0;}
+  }
+
+  /* ---------- GALLERY OVERLAY ---------- */
+  .gallery-overlay{
+    position:fixed;inset:0;background:rgba(20,26,34,0.55);
+    display:flex;align-items:center;justify-content:center;z-index:100;padding:24px;
+  }
+  .gallery-box{
+    background:#fff;border-radius:14px;max-width:760px;width:100%;
+    padding:32px 34px 28px;box-shadow:0 20px 50px rgba(0,0,0,0.25);
+    max-height:90vh;overflow-y:auto;
+  }
+  .gallery-box h2{margin:0 0 4px;font-size:21px;}
+  .gallery-box p.gallery-sub{margin:0 0 22px;font-size:13.5px;color:var(--text-muted);}
+  .gallery-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:14px;}
+  .gallery-box{max-width:980px !important;}
+  .tpl-card{
+    border:1.5px solid #e1e6ec;border-radius:10px;padding:14px;cursor:pointer;text-align:left;
+    background:#fbfcfd;transition:border-color .12s;
+  }
+  .tpl-card:hover{border-color:var(--accent);}
+  .tpl-swatch{
+    width:100%;height:118px;background:#fff;border:1px solid #dde2e8;border-radius:6px;
+    padding:10px 12px;margin-bottom:10px;display:flex;flex-direction:column;gap:6px;
+  }
+  .tpl-swatch .sw-name{height:9px;width:60%;margin:0 auto;border-radius:2px;}
+  .tpl-swatch .sw-bar{height:8px;border-radius:1px;}
+  .tpl-swatch .sw-line{height:4px;border-radius:1px;background:#e3e6ea;}
+  .tpl-card .tpl-title{font-size:14px;font-weight:700;margin-bottom:2px;}
+  .tpl-card .tpl-desc{font-size:12px;color:var(--text-muted);line-height:1.4;}
+
+  /* swatch styling per template */
+  .sw-classico .sw-name{background:#333;}
+  .sw-classico .sw-bar{background:transparent;border:none;border-bottom:2px solid #000;height:0;}
+  .sw-executivo .sw-name{background:#1f3a5f;}
+  .sw-executivo .sw-bar{background:#1f3a5f;}
+  .sw-minimalista .sw-name{background:#333;}
+  .sw-minimalista .sw-bar{background:transparent;border-bottom:1.5px solid #000;height:0;}
+  .sw-editorial .sw-name{background:#7a2e2e;}
+  .sw-editorial .sw-bar{background:transparent;border-top:1px solid #7a2e2e;border-bottom:1px solid #7a2e2e;height:4px;}
+  .sw-moderno .sw-name{background:#0f5c63;width:55%;}
+  .sw-moderno .sw-bar{background:#e8f3f3;border-left:4px solid #0f5c63;}
+  .sw-elegante .sw-name{background:#222;width:70%;height:6px;}
+  .sw-elegante .sw-bar{background:transparent;border-bottom:1px solid #b08d3c;height:4px;margin:0 10%;}
+  .sw-corporativo .sw-name{background:#2f3640;}
+  .sw-corporativo .sw-bar{background:#e4e7eb;border-bottom:2px solid #2f3640;}
+  .sw-criativo .sw-name{background:#5b2a86;}
+  .sw-criativo .sw-bar{background:#5b2a86;border-radius:99px;width:45%;}
+  .sw-tecnologico .sw-name{background:#0a6fb0;width:50%;}
+  .sw-tecnologico .sw-bar{background:transparent;border-bottom:3px solid #0a6fb0;height:3px;}
+  .sw-natural .sw-name{background:#2e6b34;}
+  .sw-natural .sw-bar{background:transparent;border-left:4px solid #6aa56f;border-bottom:1px solid #cfe3d0;}
+
+
+  /* ---------- CROP MODAL ---------- */
+  .crop-overlay{
+    position:fixed;inset:0;background:rgba(20,26,34,0.6);
+    display:flex;align-items:center;justify-content:center;z-index:110;padding:20px;
+  }
+  .crop-box{
+    background:#fff;border-radius:14px;padding:26px 28px 22px;max-width:360px;width:100%;
+    box-shadow:0 20px 50px rgba(0,0,0,0.28);text-align:center;
+  }
+  .crop-box h3{margin:0 0 4px;font-size:16px;}
+  .crop-hint{margin:0 0 16px;font-size:12.5px;color:var(--text-muted);}
+  .crop-viewport{
+    width:225px;height:300px;margin:0 auto 14px;overflow:hidden;position:relative;
+    border:1px solid #ccd3da;border-radius:6px;background:#eef1f4;cursor:grab;touch-action:none;
+  }
+  .crop-viewport.dragging{cursor:grabbing;}
+  .crop-viewport img{position:absolute;top:0;left:0;user-select:none;pointer-events:none;}
+  .crop-zoom-label{display:block;font-size:12px;color:var(--text-muted);margin-bottom:4px;}
+  #cropZoom{width:100%;margin-bottom:16px;}
+  .crop-actions{display:flex;gap:10px;}
+  .crop-actions .btn-file{flex:1;}
+  .crop-actions .btn-primary{flex:1;width:auto;padding:10px;}
+</style>
+</head>
+<body>
+
+<div class="gallery-overlay" id="galleryOverlay">
+  <div class="gallery-box">
+    <div class="gallery-head">
+      <h2>Escolha um modelo</h2>
+      <button type="button" class="gallery-close" id="galleryClose" aria-label="Fechar">×</button>
+    </div>
+    <p class="gallery-sub">Você pode trocar de modelo a qualquer momento sem perder o que já preencheu.</p>
+    <div class="gallery-grid">
+      <button type="button" class="tpl-card" data-tpl="classico">
+        <div class="tpl-swatch sw-classico">
+          <div class="sw-name"></div>
+          <div class="sw-bar"></div><div class="sw-line"></div><div class="sw-line"></div>
+          <div class="sw-bar"></div><div class="sw-line"></div>
+        </div>
+        <div class="tpl-title">Clássico</div>
+        <div class="tpl-desc">Seções com linha preta e marcadores ▸ — igual ao modelo de referência.</div>
+      </button>
+      <button type="button" class="tpl-card" data-tpl="executivo">
+        <div class="tpl-swatch sw-executivo">
+          <div class="sw-name"></div>
+          <div class="sw-bar"></div><div class="sw-line"></div><div class="sw-line"></div>
+          <div class="sw-bar"></div><div class="sw-line"></div>
+        </div>
+        <div class="tpl-title">Executivo</div>
+        <div class="tpl-desc">Barras em azul-marinho com texto branco, visual mais formal.</div>
+      </button>
+      <button type="button" class="tpl-card" data-tpl="minimalista">
+        <div class="tpl-swatch sw-minimalista">
+          <div class="sw-name"></div>
+          <div class="sw-bar"></div><div class="sw-line"></div><div class="sw-line"></div>
+          <div class="sw-bar"></div><div class="sw-line"></div>
+        </div>
+        <div class="tpl-title">Minimalista</div>
+        <div class="tpl-desc">Sem preenchimento nas seções, apenas linhas finas — visual clean.</div>
+      </button>
+      <button type="button" class="tpl-card" data-tpl="editorial">
+        <div class="tpl-swatch sw-editorial">
+          <div class="sw-name"></div>
+          <div class="sw-bar"></div><div class="sw-line"></div><div class="sw-line"></div>
+          <div class="sw-bar"></div><div class="sw-line"></div>
+        </div>
+        <div class="tpl-title">Editorial</div>
+        <div class="tpl-desc">Fonte serifada com linhas em bordô — visual mais elegante.</div>
+      </button>
+      <button type="button" class="tpl-card" data-tpl="moderno">
+        <div class="tpl-swatch sw-moderno">
+          <div class="sw-name"></div>
+          <div class="sw-bar"></div><div class="sw-line"></div><div class="sw-line"></div>
+          <div class="sw-bar"></div><div class="sw-line"></div>
+        </div>
+        <div class="tpl-title">Moderno</div>
+        <div class="tpl-desc">Títulos com faixa verde-petróleo e marcadores •.</div>
+      </button>
+      <button type="button" class="tpl-card" data-tpl="elegante">
+        <div class="tpl-swatch sw-elegante">
+          <div class="sw-name"></div>
+          <div class="sw-bar"></div><div class="sw-line"></div><div class="sw-line"></div>
+          <div class="sw-bar"></div><div class="sw-line"></div>
+        </div>
+        <div class="tpl-title">Elegante</div>
+        <div class="tpl-desc">Serifado, preto e dourado, títulos centralizados.</div>
+      </button>
+      <button type="button" class="tpl-card" data-tpl="corporativo">
+        <div class="tpl-swatch sw-corporativo">
+          <div class="sw-name"></div>
+          <div class="sw-bar"></div><div class="sw-line"></div><div class="sw-line"></div>
+          <div class="sw-bar"></div><div class="sw-line"></div>
+        </div>
+        <div class="tpl-title">Corporativo</div>
+        <div class="tpl-desc">Cinza-grafite com títulos em faixa — sério e direto.</div>
+      </button>
+      <button type="button" class="tpl-card" data-tpl="criativo">
+        <div class="tpl-swatch sw-criativo">
+          <div class="sw-name"></div>
+          <div class="sw-bar"></div><div class="sw-line"></div><div class="sw-line"></div>
+          <div class="sw-bar"></div><div class="sw-line"></div>
+        </div>
+        <div class="tpl-title">Criativo</div>
+        <div class="tpl-desc">Roxo com títulos em etiqueta arredondada.</div>
+      </button>
+      <button type="button" class="tpl-card" data-tpl="tecnologico">
+        <div class="tpl-swatch sw-tecnologico">
+          <div class="sw-name"></div>
+          <div class="sw-bar"></div><div class="sw-line"></div><div class="sw-line"></div>
+          <div class="sw-bar"></div><div class="sw-line"></div>
+        </div>
+        <div class="tpl-title">Tecnológico</div>
+        <div class="tpl-desc">Azul vivo, linhas fortes e marcadores ›.</div>
+      </button>
+      <button type="button" class="tpl-card" data-tpl="natural">
+        <div class="tpl-swatch sw-natural">
+          <div class="sw-name"></div>
+          <div class="sw-bar"></div><div class="sw-line"></div><div class="sw-line"></div>
+          <div class="sw-bar"></div><div class="sw-line"></div>
+        </div>
+        <div class="tpl-title">Natural</div>
+        <div class="tpl-desc">Verde suave, foto redonda e marcadores ✓.</div>
+      </button>
+    </div>
+  </div>
+</div>
+
+<div class="crop-overlay" id="cropOverlay" style="display:none;">
+  <div class="crop-box">
+    <h3>Ajustar foto (formato 3x4)</h3>
+    <p class="crop-hint">Arraste para posicionar e use o zoom para ajustar o enquadramento.</p>
+    <div class="crop-viewport" id="cropViewport">
+      <img id="cropImg" draggable="false" alt="">
+    </div>
+    <label class="crop-zoom-label" for="cropZoom">Zoom</label>
+    <input type="range" id="cropZoom" min="1" max="3" step="0.01" value="1">
+    <div class="crop-actions">
+      <button type="button" class="btn-file" id="cropCancelBtn">Cancelar</button>
+      <button type="button" class="btn-primary" id="cropConfirmBtn">Usar esta foto</button>
+    </div>
+  </div>
+</div>
+
+<div class="app">
+  <!-- ============ FORM ============ -->
+  <div class="sidebar">
+    <h1>Gerador de Currículo</h1>
+    <p class="subtitle">Preencha os campos e veja o currículo atualizado ao lado. Seções não preenchidas ficam ocultas automaticamente.</p>
+
+    <div class="template-switch">
+      <div><div class="label">Modelo atual</div><div class="name" id="currentTplName">Clássico</div></div>
+      <button type="button" class="btn-change-tpl" id="changeTplBtn">trocar modelo</button>
+    </div>
+
+    <div class="field-group">
+      <h2>Aparência do texto</h2>
+      <label>Fonte</label>
+      <select id="fontSelect">
+        <option value="" selected>Padrão do modelo</option>
+        <option value="'Gill Sans MT', 'Gill Sans', Calibri, 'Trebuchet MS', sans-serif">Gill Sans MT</option>
+        <option value="Calibri, 'Segoe UI', Arial, sans-serif">Calibri (sem serifa)</option>
+        <option value="Arial, Helvetica, sans-serif">Arial (sem serifa)</option>
+        <option value="Verdana, Geneva, sans-serif">Verdana (sem serifa)</option>
+        <option value="Georgia, 'Times New Roman', serif">Georgia (serifada)</option>
+        <option value="'Times New Roman', Times, serif">Times New Roman (serifada)</option>
+      </select>
+      <label>Tamanho do texto</label>
+      <select id="sizeSelect">
+        <option value="9">Pequeno</option>
+        <option value="10.5" selected>Médio (padrão)</option>
+        <option value="12">Grande</option>
+      </select>
+    </div>
+
+    <div class="field-group">
+      <h2>Foto (opcional)</h2>
+      <div class="photo-drop">
+        <div class="photo-preview-mini" id="photoMini">sem foto</div>
+        <input type="file" id="photoInput" accept="image/*" style="display:none">
+        <button type="button" class="btn-file" id="photoBtn">Escolher foto</button>
+        <button type="button" class="btn-file" id="photoAdjustBtn" style="display:none">ajustar recorte</button>
+        <button type="button" class="btn-remove-photo" id="photoRemove" style="display:none">remover</button>
+      </div>
+      <div class="hint-small">A foto é recortada no formato 3x4. Se nenhuma foto for escolhida, o espaço reservado some do currículo automaticamente.</div>
+    </div>
+
+    <div class="field-group">
+      <h2>Dados pessoais</h2>
+      <label>Nome completo</label>
+      <input type="text" id="nome" placeholder="João Francisco Mendes Rocha Azevedo">
+      <label>CEP</label>
+      <input type="text" id="cep" placeholder="56980-000" maxlength="9" inputmode="numeric">
+      <div class="hint-small" id="cepStatus">Digite o CEP e a cidade é preenchida automaticamente.</div>
+      <label>Logradouro (Rua, Travessa, Av...)</label>
+      <input type="text" id="logradouro" placeholder="Rua Maria José, 470">
+      <div class="row2">
+        <div><label>Bairro</label><input type="text" id="bairro" placeholder="Bela Vista"></div>
+        <div><label>Cidade</label><input type="text" id="cidade" placeholder="São Paulo - SP"></div>
+      </div>
+
+      <label>Telefones</label>
+      <div id="telefonesList"></div>
+      <button type="button" class="btn-add" id="addTelefone">+ adicionar telefone</button>
+
+      <div class="row2">
+        <div><label>E-mail</label><input type="email" id="email" placeholder="curriculo@minhapaginarival.com"></div>
+        <div><label>Estado civil</label><input type="text" id="estadoCivil" placeholder="Casado"></div>
+      </div>
+      <div class="row2">
+        <div><label>Data de nascimento</label><input type="text" id="nascimento" placeholder="17/11/1986" maxlength="10"></div>
+        <div><label>Nacionalidade</label><input type="text" id="nacionalidade" placeholder="Brasileiro"></div>
+      </div>
+    </div>
+
+    <div class="field-group">
+      <h2>Perfil profissional</h2>
+      <textarea id="objetivo" placeholder="Preencha Escolaridade, Cursos e Experiências para gerar uma sugestão, ou escreva o seu"></textarea>
+      <button type="button" class="btn-add" id="regenPerfilBtn" style="margin-top:8px;">Gerar sugestão a partir do currículo</button>
+      <div class="hint-small">O texto é montado automaticamente a partir de Escolaridade, Cursos e Experiências — edite à vontade. Se você editar, a geração automática pausa até você clicar em "Gerar sugestão".</div>
+    </div>
+
+    <div class="field-group">
+      <h2>Escolaridade</h2>
+      <div id="escolaridadeList"></div>
+      <button type="button" class="btn-add" id="addEscolaridade">+ adicionar formação</button>
+    </div>
+
+    <div class="field-group">
+      <h2>Cursos</h2>
+      <div id="cursosList"></div>
+      <button type="button" class="btn-add" id="addCurso">+ adicionar curso</button>
+    </div>
+
+    <div class="field-group">
+      <h2>Experiências profissionais</h2>
+      <div id="expList"></div>
+      <button type="button" class="btn-add" id="addExp">+ adicionar empresa</button>
+      <div class="hint-small" id="expMaxHint" style="display:none">Máximo de 3 empresas por currículo.</div>
+    </div>
+
+    <div class="field-group">
+      <h2>Qualificações e informações adicionais</h2>
+      <textarea id="qualificacoes" placeholder="Inglês fluente, Espanhol intermediário..." style="min-height:80px"></textarea>
+    </div>
+
+    <div class="field-group">
+      <h2>Considerações finais (opcional)</h2>
+      <textarea id="consideracoes" style="min-height:100px">Prezados Senhores:
+
+Venho colocar-me à disposição desta empresa, para exercer as funções que estejam de acordo com as minhas qualificações. Espero vir a ser útil, apenas preciso de uma oportunidade de trabalho. Coloco-me a disposição para entrevistas e testes que sejam necessários.</textarea>
+    </div>
+
+    <div class="actions">
+      <button type="button" class="btn-primary" id="downloadPdfBtn">Baixar PDF (A4)</button>
+      <div class="save-status" id="saveStatus"></div>
+      <button type="button" class="btn-danger-link" id="clearAllBtn">Apagar tudo e começar de novo</button>
+    </div>
+  </div>
+
+  <!-- ============ PREVIEW ============ -->
+  <div class="preview-pane">
+    <div class="page" id="page" data-template="classico">
+      <div class="cv-header">
+        <div class="cv-name" id="pv-nome">SEU NOME COMPLETO</div>
+      </div>
+
+      <div class="cv-dados-wrap" id="dadosWrap">
+        <img id="pv-foto" class="cv-photo" style="display:none">
+        <div class="cv-bar">DADOS PESSOAIS</div>
+      <div class="cv-section">
+        <div class="cv-line" id="pv-endereco"></div>
+        <div id="pv-telefones"></div>
+        <div class="cv-line" id="pv-email"></div>
+        <div class="cv-line" id="pv-estadoCivil"></div>
+        <div class="cv-line" id="pv-nascimento"></div>
+        <div class="cv-line" id="pv-idade"></div>
+        <div class="cv-line" id="pv-nacionalidade"></div>
+      </div>
+      </div>
+
+      <div class="cv-section-block" id="block-perfil">
+        <div class="cv-bar">PERFIL PROFISSIONAL</div>
+        <div class="cv-section cv-line" id="pv-objetivo"></div>
+      </div>
+
+      <div class="cv-section-block" id="block-escolaridade">
+        <div class="cv-bar">ESCOLARIDADE</div>
+        <ul class="cv-list-plain cv-section" id="pv-escolaridade"></ul>
+      </div>
+
+      <div class="cv-section-block" id="block-cursos">
+        <div class="cv-bar">CURSOS</div>
+        <ul class="cv-list-plain cv-section" id="pv-cursos"></ul>
+      </div>
+
+      <div class="cv-section-block" id="block-exp">
+        <div class="cv-bar">EXPERIÊNCIAS PROFISSIONAIS</div>
+        <div class="cv-section" id="pv-experiencias"></div>
+      </div>
+
+      <div class="cv-section-block" id="block-qualificacoes">
+        <div class="cv-bar">QUALIFICAÇÕES E INFORMAÇÕES ADICIONAIS</div>
+        <div class="cv-section cv-line" id="pv-qualificacoes"></div>
+      </div>
+
+      <div class="cv-closing" id="pv-consideracoes"></div>
+    </div>
+  </div>
+</div>
+
+<button type="button" class="mobile-toggle" id="mobileToggle">Ver currículo</button>
+
+<script>
+(function(){
+  const state = {
+    template: "classico",
+    foto: null,
+    fotoOriginal: null,
+    nome: "", logradouro: "", bairro: "", cidade: "", cep: "",
+    telefones: [""],
+    telefonesWhats: [true],
+    email: "", estadoCivil: "", nascimento: "", nacionalidade: "",
+    objetivo: "",
+    escolaridade: [{nivel:"",detalhe:""}],
+    cursos: [""],
+    experiencias: [{empresa:"",periodo:"",cargo:"",atividades:"",periodoTipo:"duracao",anos:"",meses:"",inicio:"",fim:"",atual:false,_ok:true}],
+    qualificacoes: "",
+    consideracoes: "Prezados Senhores:\n\nVenho colocar-me à disposição desta empresa, para exercer as funções que estejam de acordo com as minhas qualificações. Espero vir a ser útil, apenas preciso de uma oportunidade de trabalho. Coloco-me a disposição para entrevistas e testes que sejam necessários.",
+    perfilCustomizado: false,
+    fonte: null,
+    tamanho: null
+  };
+
+  // ---------- salvamento automático (os dados não se perdem ao fechar o app) ----------
+  const STORAGE_KEY = "gerador-curriculo-v1";
+  let hadSaved = false;
+  try{
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if(raw){
+      const saved = JSON.parse(raw);
+      if(saved && typeof saved === "object"){
+        Object.keys(state).forEach(function(k){ if(saved[k] !== undefined) state[k] = saved[k]; });
+        hadSaved = true;
+      }
+    }
+  }catch(e){}
+  if(!Array.isArray(state.telefones) || !state.telefones.length) state.telefones = [""];
+  if(!Array.isArray(state.telefonesWhats)) state.telefonesWhats = state.telefones.map(function(){ return true; });
+  if(!Array.isArray(state.escolaridade) || !state.escolaridade.length) state.escolaridade = [{nivel:"",detalhe:""}];
+  if(!Array.isArray(state.cursos) || !state.cursos.length) state.cursos = [""];
+  if(!Array.isArray(state.experiencias) || !state.experiencias.length) state.experiencias = [{empresa:"",periodo:"",cargo:"",atividades:""}];
+
+  const saveStatusEl = document.getElementById("saveStatus");
+  let saveTimer = null;
+  function save(){
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(function(){
+      try{
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        saveStatusEl.textContent = "Salvo automaticamente neste aparelho";
+      }catch(e){
+        // foto original muito grande: salva sem ela (a foto recortada continua salva)
+        try{
+          const copy = Object.assign({}, state, {fotoOriginal:null});
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(copy));
+          saveStatusEl.textContent = "Salvo automaticamente neste aparelho";
+        }catch(e2){
+          saveStatusEl.textContent = "Não foi possível salvar neste aparelho";
+        }
+      }
+    }, 300);
+  }
+
+  const tplNames = {classico:"Clássico", executivo:"Executivo", minimalista:"Minimalista", editorial:"Editorial", moderno:"Moderno", elegante:"Elegante", corporativo:"Corporativo", criativo:"Criativo", tecnologico:"Tecnológico", natural:"Natural"};
+
+  // ---------- gallery / template switching ----------
+  const overlay = document.getElementById("galleryOverlay");
+  const pageEl = document.getElementById("page");
+  const currentTplNameEl = document.getElementById("currentTplName");
+
+  function applyTemplate(){
+    if(!tplNames[state.template]) state.template = "classico";
+    pageEl.setAttribute("data-template", state.template);
+    currentTplNameEl.textContent = tplNames[state.template];
+    document.querySelectorAll(".tpl-card").forEach(function(c){
+      c.classList.toggle("active", c.getAttribute("data-tpl") === state.template);
+    });
+  }
+  document.querySelectorAll(".tpl-card").forEach(function(card){
+    card.addEventListener("click", function(){
+      state.template = card.getAttribute("data-tpl");
+      applyTemplate();
+      overlay.style.display = "none";
+      save();
+    });
+  });
+  document.getElementById("changeTplBtn").addEventListener("click", function(){
+    overlay.style.display = "flex";
+  });
+  document.getElementById("galleryClose").addEventListener("click", function(){
+    overlay.style.display = "none";
+  });
+  applyTemplate();
+  // quem já usou o app volta direto ao formulário, sem a galeria
+  if(hadSaved) overlay.style.display = "none";
+
+  // ---------- fonte e tamanho do texto ----------
+  const fontSelectEl = document.getElementById("fontSelect");
+  const sizeSelectEl = document.getElementById("sizeSelect");
+  if(state.fonte !== null) fontSelectEl.value = state.fonte;
+  if(state.tamanho !== null) sizeSelectEl.value = state.tamanho;
+  pageEl.style.fontFamily = fontSelectEl.value;
+  pageEl.style.fontSize = sizeSelectEl.value + "pt";
+  fontSelectEl.addEventListener("change", function(){
+    state.fonte = this.value;
+    pageEl.style.fontFamily = this.value;
+    save();
+  });
+  sizeSelectEl.addEventListener("change", function(){
+    state.tamanho = this.value;
+    pageEl.style.fontSize = this.value + "pt";
+    save();
+  });
+
+  // ---------- Perfil Profissional automático ----------
+  // "01/2026 a 05/2026" → lista dos meses trabalhados (conta períodos sobrepostos uma vez só)
+  // "08/2025 até o momento" → conta até o mês atual
+  function mesesDoPeriodo(str){
+    str = (str || "").toLowerCase();
+    const datas = str.match(/(\d{1,2})\s*\/\s*(\d{4})/g);
+    if(!datas) return null;
+    const parse = function(d){ const m = d.match(/(\d{1,2})\s*\/\s*(\d{4})/); return parseInt(m[2],10) * 12 + (parseInt(m[1],10) - 1); };
+    const ini = parse(datas[0]);
+    let fim;
+    if(datas.length > 1) fim = parse(datas[1]);
+    else if(/atual|momento|hoje|presente|o momento/.test(str)){ const h = new Date(); fim = h.getFullYear() * 12 + h.getMonth(); }
+    else fim = ini;
+    if(fim < ini) return null;
+    const meses = [];
+    for(let m = ini; m <= fim; m++) meses.push(m);
+    return meses;
+  }
+
+  function totalMesesExperiencia(expItems){
+    const set = {};
+    let extra = 0;
+    expItems.forEach(function(e){
+      const lista = mesesDoPeriodo(e.periodo);
+      if(lista) lista.forEach(function(m){ set[m] = true; });
+      else extra += Math.round(parsePeriodoAnos(e.periodo) * 12);
+    });
+    return Object.keys(set).length + extra;
+  }
+
+  function textoTempo(meses){
+    const anos = Math.floor(meses / 12), resto = meses % 12;
+    if(anos === 0) return meses + (meses === 1 ? " mês" : " meses");
+    let t = anos + (anos === 1 ? " ano" : " anos");
+    if(resto >= 6 && anos < 3) t += " e " + resto + " meses";
+    return t;
+  }
+
+  function parsePeriodoAnos(str){
+    str = (str || "").toLowerCase();
+    let anos = 0, meses = 0;
+    const anoMatch = str.match(/(\d+)\s*ano/);
+    const mesMatch = str.match(/(\d+)\s*mes/);
+    if(anoMatch) anos = parseInt(anoMatch[1], 10);
+    if(mesMatch) meses = parseInt(mesMatch[1], 10);
+    return anos + meses / 12;
+  }
+
+  function joinList(items, conector){
+    items = items.filter(Boolean);
+    if(items.length === 0) return "";
+    if(items.length === 1) return items[0];
+    if(items.length === 2) return items[0] + " " + conector + " " + items[1];
+    return items.slice(0, -1).join(", ") + " " + conector + " " + items[items.length - 1];
+  }
+
+  // ---------- escolaridade (caixa de seleção) ----------
+  const NIVEIS_ESCOLARIDADE = [
+    "Ensino Fundamental - Completo","Ensino Fundamental - Incompleto",
+    "Ensino Médio - Completo","Ensino Médio - Incompleto",
+    "Ensino Técnico - Completo","Ensino Técnico - Incompleto",
+    "Ensino Superior - Completo","Ensino Superior - Incompleto"
+  ];
+  function escolaridadeTexto(e){
+    const nivel = (e.nivel || "").trim(), det = (e.detalhe || "").trim();
+    if(!nivel && !det) return "";
+    return nivel && det ? nivel + " | " + det : (nivel || det);
+  }
+  function escolaridadePerfil(e){
+    const nivel = (e.nivel || "").trim().replace(" - ", " "), det = (e.detalhe || "").trim();
+    if(!nivel && !det) return "";
+    return nivel && det ? nivel + " em " + det : (nivel || det);
+  }
+  function renderEscolaridadeList(){
+    const container = document.getElementById("escolaridadeList");
+    container.innerHTML = "";
+    state.escolaridade.forEach(function(item, idx){
+      const box = document.createElement("div"); box.className = "list-item";
+      const header = document.createElement("div"); header.className = "list-item-header";
+      const label = document.createElement("span"); label.textContent = "Formação " + (idx+1);
+      const removeBtn = document.createElement("button");
+      removeBtn.type = "button"; removeBtn.className = "btn-remove"; removeBtn.textContent = "remover";
+      removeBtn.addEventListener("click", function(){
+        state.escolaridade.splice(idx,1);
+        if(state.escolaridade.length === 0) state.escolaridade.push({nivel:"",detalhe:""});
+        renderEscolaridadeList(); render(); updatePerfilAutomatico();
+      });
+      header.appendChild(label); header.appendChild(removeBtn); box.appendChild(header);
+
+      const sel = document.createElement("select");
+      const opt0 = document.createElement("option"); opt0.value = ""; opt0.textContent = "Selecione o nível"; sel.appendChild(opt0);
+      NIVEIS_ESCOLARIDADE.forEach(function(n){
+        const o = document.createElement("option"); o.value = n; o.textContent = n;
+        if(item.nivel === n) o.selected = true;
+        sel.appendChild(o);
+      });
+      sel.addEventListener("change", function(){ item.nivel = sel.value; render(); updatePerfilAutomatico(); });
+      box.appendChild(sel);
+
+      const det = document.createElement("input");
+      det.type = "text"; det.value = item.detalhe || ""; det.placeholder = "Curso / instituição (opcional)";
+      det.style.marginTop = "6px"; det.style.marginBottom = "6px";
+      det.addEventListener("input", function(){ item.detalhe = det.value; render(); updatePerfilAutomatico(); });
+      box.appendChild(det);
+      container.appendChild(box);
+    });
+  }
+
+  function updatePerfilAutomatico(forcar){
+    if(state.perfilCustomizado && !forcar) return;
+    const expItems = state.experiencias.filter(e => e.cargo.trim() || e.periodo.trim());
+    const cursoItems = state.cursos.filter(c => c.trim());
+    const escItems = state.escolaridade.map(escolaridadePerfil).filter(Boolean);
+
+    if(expItems.length === 0 && cursoItems.length === 0 && escItems.length === 0){
+      state.objetivo = "";
+      document.getElementById("objetivo").value = "";
+      render();
+      return;
+    }
+
+    const totalMeses = totalMesesExperiencia(expItems);
+
+    const cargos = [], cargosVistos = [];
+    expItems.forEach(function(e){
+      const c = e.cargo.trim();
+      if(c && cargosVistos.indexOf(c.toLowerCase()) === -1){ cargos.push(c); cargosVistos.push(c.toLowerCase()); }
+    });
+
+    const unicos = function(arr){ return arr.filter(function(item, idx){ return arr.indexOf(item) === idx; }); };
+    const escolas = unicos(escItems), cursosUnicos = unicos(cursoItems);
+
+    let partes = [];
+
+    // sem experiência: texto de primeiro emprego (não fala em "experiência")
+    if(expItems.length === 0){
+      let t = "Em busca da primeira oportunidade no mercado de trabalho.";
+      const formacaoPrimeiro = [];
+      if(escolas.length) formacaoPrimeiro.push(joinList(escolas, "e"));
+      if(cursosUnicos.length) formacaoPrimeiro.push((cursosUnicos.length === 1 ? "curso de " : "cursos de ") + joinList(cursosUnicos, "e"));
+      if(formacaoPrimeiro.length) t += " Possui " + formacaoPrimeiro.join(" e ") + ".";
+      t += " Tem facilidade de aprendizado, responsabilidade e disposição para crescer profissionalmente, contribuindo com dedicação e comprometimento.";
+      state.objetivo = t;
+      document.getElementById("objetivo").value = state.objetivo;
+      render();
+      return;
+    }
+
+    let frase1 = "Profissional";
+    if(totalMeses > 0) frase1 += " com " + textoTempo(totalMeses) + " de experiência";
+    if(cargos.length) frase1 += (totalMeses > 0 ? " atuando como " : " com experiência atuando como ") + joinList(cargos, "e") + ".";
+    else frase1 += ".";
+    partes.push(frase1);
+
+    // "Possui Ensino Médio Completo e curso de Vigilante Escolar."
+    const formacaoTxt = [];
+    if(escolas.length) formacaoTxt.push(joinList(escolas, "e"));
+    if(cursosUnicos.length) formacaoTxt.push((cursosUnicos.length === 1 ? "curso de " : "cursos de ") + joinList(cursosUnicos, "e"));
+    if(formacaoTxt.length){
+      partes.push("Possui " + formacaoTxt.join(" e ") + ".");
+    }
+
+    partes.push("Busca a oportunidade de colocar seus conhecimentos e experiência a serviço da empresa, contribuindo com dedicação e comprometimento.");
+
+    state.objetivo = partes.join(" ");
+    document.getElementById("objetivo").value = state.objetivo;
+    render();
+  }
+
+  // ---------- simple field bindings ----------
+  const simpleFields = ["nome","logradouro","bairro","cidade","cep","email","estadoCivil","nacionalidade","qualificacoes","consideracoes"];
+  simpleFields.forEach(function(id){
+    const el = document.getElementById(id);
+    el.value = state[id] || "";
+    el.addEventListener("input", function(){ state[id] = el.value; render(); });
+  });
+
+  const objetivoEl = document.getElementById("objetivo");
+  objetivoEl.value = state.objetivo || "";
+  objetivoEl.addEventListener("input", function(){
+    state.objetivo = objetivoEl.value;
+    state.perfilCustomizado = true;
+    render();
+  });
+  document.getElementById("regenPerfilBtn").addEventListener("click", function(){
+    state.perfilCustomizado = false;
+    updatePerfilAutomatico(true);
+  });
+
+  // ---------- máscaras: data de nascimento e telefone ----------
+  function maskData(value){
+    const digits = (value || "").replace(/\D/g, "").slice(0, 8);
+    let out = digits.slice(0, 2);
+    if(digits.length > 2) out += "/" + digits.slice(2, 4);
+    if(digits.length > 4) out += "/" + digits.slice(4, 8);
+    return out;
+  }
+  function maskTelefone(value){
+    const digits = (value || "").replace(/\D/g, "").slice(0, 11);
+    let out = "";
+    if(digits.length > 0) out += "(" + digits.slice(0, 2);
+    if(digits.length >= 2) out += ") ";
+    if(digits.length > 2) out += digits.slice(2, 3);
+    if(digits.length > 3) out += " " + digits.slice(3, 7);
+    if(digits.length > 7) out += "-" + digits.slice(7, 11);
+    return out;
+  }
+
+  const cepEl = document.getElementById("cep");
+  cepEl.addEventListener("input", function(){
+    const d = cepEl.value.replace(/\D/g, "").slice(0, 8);
+    cepEl.value = d.length > 5 ? d.slice(0, 5) + "-" + d.slice(5) : d;
+    state.cep = cepEl.value;
+    render();
+    if(d.length === 8) buscarCep(d);
+    else cepStatusEl.textContent = "Digite o CEP e a cidade é preenchida automaticamente.";
+  });
+
+  // ---------- busca do CEP: preenche "Cidade - UF" (e rua/bairro se estiverem vazios) ----------
+  const cepStatusEl = document.getElementById("cepStatus");
+  let cepBuscaAtual = "";
+  function preencherCampo(id, valor){
+    const el = document.getElementById(id);
+    el.value = valor; state[id] = valor;
+  }
+  function buscarJson(url){
+    return fetch(url).then(function(r){ if(!r.ok) throw new Error("http " + r.status); return r.json(); });
+  }
+  function buscarCep(cep){
+    cepBuscaAtual = cep;
+    cepStatusEl.textContent = "Buscando cidade...";
+    // ViaCEP; se falhar, tenta a BrasilAPI
+    buscarJson("https://viacep.com.br/ws/" + cep + "/json/")
+      .then(function(j){
+        if(j.erro) throw new Error("nao encontrado");
+        return {cidade:j.localidade, uf:j.uf, bairro:j.bairro, rua:j.logradouro};
+      })
+      .catch(function(){
+        return buscarJson("https://brasilapi.com.br/api/cep/v1/" + cep)
+          .then(function(j){ return {cidade:j.city, uf:j.state, bairro:j.neighborhood, rua:j.street}; });
+      })
+      .then(function(r){
+        if(cep !== cepBuscaAtual) return;   // usuário já digitou outro CEP
+        if(!r || !r.cidade) throw new Error("nao encontrado");
+        preencherCampo("cidade", r.cidade + (r.uf ? " - " + r.uf : ""));
+        if(r.bairro && !state.bairro.trim()) preencherCampo("bairro", r.bairro);
+        if(r.rua && !state.logradouro.trim()) preencherCampo("logradouro", r.rua);
+        cepStatusEl.textContent = "Cidade encontrada: " + state.cidade;
+        render();
+      })
+      .catch(function(){
+        if(cep !== cepBuscaAtual) return;
+        cepStatusEl.textContent = navigator.onLine === false
+          ? "Sem internet: digite a cidade manualmente."
+          : "CEP não encontrado. Confira os números ou digite a cidade manualmente.";
+      });
+  }
+
+  const nascimentoEl = document.getElementById("nascimento");
+  nascimentoEl.value = state.nascimento || "";
+  nascimentoEl.addEventListener("input", function(){
+    nascimentoEl.value = maskData(nascimentoEl.value);
+    state.nascimento = nascimentoEl.value;
+    render();
+  });
+
+  function renderSimpleList(containerId, arrKey, placeholder, onChange){
+    const container = document.getElementById(containerId);
+    container.innerHTML = "";
+    state[arrKey].forEach(function(val, idx){
+      const wrap = document.createElement("div");
+      wrap.style.display = "flex"; wrap.style.gap = "6px"; wrap.style.marginBottom = "6px";
+      const input = document.createElement("input");
+      input.type = "text"; input.value = val; input.placeholder = placeholder;
+      if(arrKey === "telefones") input.maxLength = 16;
+      input.addEventListener("input", function(){
+        if(arrKey === "telefones") input.value = maskTelefone(input.value);
+        state[arrKey][idx] = input.value;
+        render();
+        if(onChange) onChange();
+      });
+      const removeBtn = document.createElement("button");
+      removeBtn.type = "button"; removeBtn.className = "btn-remove"; removeBtn.textContent = "remover";
+      removeBtn.addEventListener("click", function(){
+        state[arrKey].splice(idx,1);
+        if(arrKey === "telefones") state.telefonesWhats.splice(idx,1);
+        if(state[arrKey].length === 0){ state[arrKey].push(""); if(arrKey === "telefones") state.telefonesWhats.push(true); }
+        renderSimpleList(containerId, arrKey, placeholder, onChange);
+        render();
+        if(onChange) onChange();
+      });
+      input.style.flex = "1"; input.style.minWidth = "0";
+      wrap.style.alignItems = "center";
+      wrap.appendChild(input);
+      if(arrKey === "telefones"){
+        const waLabel = document.createElement("label");
+        waLabel.className = "wa-check";
+        const waBox = document.createElement("input");
+        waBox.type = "checkbox";
+        waBox.checked = state.telefonesWhats[idx] !== false;
+        waBox.addEventListener("change", function(){ state.telefonesWhats[idx] = waBox.checked; render(); });
+        waLabel.appendChild(waBox);
+        waLabel.appendChild(document.createTextNode("WhatsApp"));
+        wrap.appendChild(waLabel);
+      }
+      wrap.appendChild(removeBtn);
+      container.appendChild(wrap);
+    });
+  }
+
+  document.getElementById("addTelefone").addEventListener("click", function(){
+    state.telefones.push(""); state.telefonesWhats.push(true); renderSimpleList("telefonesList","telefones","(87) 9 9205-5146"); render();
+  });
+  document.getElementById("addEscolaridade").addEventListener("click", function(){
+    state.escolaridade.push({nivel:"",detalhe:""});
+    renderEscolaridadeList();
+    updatePerfilAutomatico();
+  });
+  document.getElementById("addCurso").addEventListener("click", function(){
+    state.cursos.push("");
+    renderSimpleList("cursosList","cursos","Informática Básico", updatePerfilAutomatico);
+    updatePerfilAutomatico();
+  });
+
+  renderSimpleList("telefonesList","telefones","(87) 9 9205-5146");
+  renderEscolaridadeList();
+  renderSimpleList("cursosList","cursos","Informática Básico", updatePerfilAutomatico);
+
+  // ---------- experiências (até 3 empresas) ----------
+  const MAX_EXP = 3;
+  function novaExp(){
+    return {empresa:"",cargo:"",atividades:"",periodo:"",periodoTipo:"duracao",anos:"",meses:"",inicio:"",fim:"",atual:false};
+  }
+  function maskMesAno(v){
+    const d = (v || "").replace(/\D/g, "").slice(0, 6);
+    return d.length > 2 ? d.slice(0, 2) + "/" + d.slice(2) : d;
+  }
+  // monta o texto do período que aparece no currículo
+  function montarPeriodo(e){
+    if(e.periodoTipo === "datas"){
+      const ini = (e.inicio || "").trim(), fim = (e.fim || "").trim();
+      if(!ini && !fim && !e.atual) e.periodo = "";
+      else if(e.atual) e.periodo = (ini ? ini + " " : "") + "até o momento";
+      else e.periodo = ini && fim ? ini + " a " + fim : (ini || fim);
+    } else {
+      const a = parseInt(e.anos, 10) || 0, m = parseInt(e.meses, 10) || 0;
+      const partes = [];
+      if(a) partes.push(a + (a === 1 ? " ano" : " anos"));
+      if(m) partes.push(m + (m === 1 ? " mês" : " meses"));
+      e.periodo = partes.join(" e ");
+    }
+    return e.periodo;
+  }
+  // converte experiências salvas no formato antigo (período em texto livre)
+  function normalizarExp(e){
+    const base = novaExp();
+    Object.keys(base).forEach(function(k){ if(e[k] === undefined) e[k] = base[k]; });
+    if(!e._ok){
+      const txt = (e.periodo || "").toLowerCase();
+      const datas = txt.match(/\d{1,2}\s*\/\s*\d{4}/g);
+      if(datas){
+        e.periodoTipo = "datas";
+        e.inicio = maskMesAno(datas[0]);
+        e.fim = datas[1] ? maskMesAno(datas[1]) : "";
+        e.atual = !datas[1] && /atual|momento|hoje|presente/.test(txt);
+      } else if(txt){
+        const a = txt.match(/(\d+)\s*ano/), m = txt.match(/(\d+)\s*m[eê]s/);
+        e.periodoTipo = "duracao";
+        e.anos = a ? a[1] : ""; e.meses = m ? m[1] : "";
+      }
+      e._ok = true;
+    }
+    montarPeriodo(e);
+    return e;
+  }
+  state.experiencias = state.experiencias.slice(0, MAX_EXP).map(normalizarExp);
+
+  function campo(labelTxt, input){
+    const w = document.createElement("div");
+    const l = document.createElement("label"); l.textContent = labelTxt;
+    w.appendChild(l); w.appendChild(input);
+    return w;
+  }
+
+  function renderExpList(){
+    const container = document.getElementById("expList");
+    container.innerHTML = "";
+    state.experiencias.forEach(function(exp, idx){
+      const atualizar = function(){ montarPeriodo(exp); previa.textContent = exp.periodo ? "Aparece como: " + exp.periodo : ""; render(); updatePerfilAutomatico(); };
+
+      const item = document.createElement("div"); item.className = "list-item";
+      const header = document.createElement("div"); header.className = "list-item-header";
+      const label = document.createElement("span"); label.textContent = "Empresa " + (idx+1);
+      const removeBtn = document.createElement("button");
+      removeBtn.type = "button"; removeBtn.className = "btn-remove"; removeBtn.textContent = "remover";
+      removeBtn.addEventListener("click", function(){
+        state.experiencias.splice(idx,1);
+        if(state.experiencias.length === 0) state.experiencias.push(normalizarExp(novaExp()));
+        renderExpList();
+        render();
+        updatePerfilAutomatico();
+      });
+      header.appendChild(label); header.appendChild(removeBtn); item.appendChild(header);
+
+      // empresa e cargo
+      [{key:"empresa", lbl:"Empresa", ph:"Nome da empresa"},{key:"cargo", lbl:"Cargo", ph:"Cargo exercido"}].forEach(function(f){
+        const inp = document.createElement("input"); inp.type = "text"; inp.value = exp[f.key]; inp.placeholder = f.ph;
+        inp.addEventListener("input", function(){ exp[f.key] = inp.value; render(); updatePerfilAutomatico(); });
+        item.appendChild(campo(f.lbl, inp));
+      });
+
+      // período: duração (3 meses / 1 ano e 2 meses) ou mês/ano (01/2025 a 05/2026)
+      const lblP = document.createElement("label"); lblP.textContent = "Período";
+      item.appendChild(lblP);
+      const tipos = document.createElement("div"); tipos.className = "periodo-tipos";
+      const area = document.createElement("div");
+      const previa = document.createElement("div"); previa.className = "hint-small";
+      [{v:"duracao", t:"Tempo (ex: 3 meses)"},{v:"datas", t:"Mês/ano (ex: 01/2025 a 05/2026)"}].forEach(function(o){
+        const b = document.createElement("button"); b.type = "button"; b.textContent = o.t;
+        b.className = "periodo-tipo" + (exp.periodoTipo === o.v ? " ativo" : "");
+        b.addEventListener("click", function(){ exp.periodoTipo = o.v; renderExpList(); render(); updatePerfilAutomatico(); });
+        tipos.appendChild(b);
+      });
+      item.appendChild(tipos);
+
+      const linha = document.createElement("div"); linha.className = "row2";
+      if(exp.periodoTipo === "datas"){
+        const ini = document.createElement("input"); ini.type = "text"; ini.inputMode = "numeric"; ini.maxLength = 7; ini.placeholder = "01/2025"; ini.value = exp.inicio;
+        ini.addEventListener("input", function(){ ini.value = maskMesAno(ini.value); exp.inicio = ini.value; atualizar(); });
+        const fim = document.createElement("input"); fim.type = "text"; fim.inputMode = "numeric"; fim.maxLength = 7; fim.placeholder = "05/2026"; fim.value = exp.fim; fim.disabled = !!exp.atual;
+        fim.addEventListener("input", function(){ fim.value = maskMesAno(fim.value); exp.fim = fim.value; atualizar(); });
+        linha.appendChild(campo("Início (mês/ano)", ini));
+        linha.appendChild(campo("Fim (mês/ano)", fim));
+        area.appendChild(linha);
+        const atualLbl = document.createElement("label"); atualLbl.className = "wa-check"; atualLbl.style.marginTop = "6px";
+        const atualBox = document.createElement("input"); atualBox.type = "checkbox"; atualBox.checked = !!exp.atual;
+        atualBox.addEventListener("change", function(){ exp.atual = atualBox.checked; fim.disabled = exp.atual; atualizar(); });
+        atualLbl.appendChild(atualBox); atualLbl.appendChild(document.createTextNode("Trabalho atual"));
+        area.appendChild(atualLbl);
+      } else {
+        const anos = document.createElement("input"); anos.type = "number"; anos.min = "0"; anos.max = "60"; anos.inputMode = "numeric"; anos.placeholder = "0"; anos.value = exp.anos;
+        anos.addEventListener("input", function(){ exp.anos = anos.value; atualizar(); });
+        const meses = document.createElement("input"); meses.type = "number"; meses.min = "0"; meses.max = "11"; meses.inputMode = "numeric"; meses.placeholder = "0"; meses.value = exp.meses;
+        meses.addEventListener("input", function(){ exp.meses = meses.value; atualizar(); });
+        linha.appendChild(campo("Anos", anos));
+        linha.appendChild(campo("Meses", meses));
+        area.appendChild(linha);
+      }
+      item.appendChild(area);
+      previa.textContent = exp.periodo ? "Aparece como: " + exp.periodo : "";
+      item.appendChild(previa);
+
+      const txt = document.createElement("textarea"); txt.value = exp.atividades; txt.placeholder = "Descreva as principais atividades (pode deixar em branco)";
+      txt.addEventListener("input", function(){ exp.atividades = txt.value; render(); });
+      item.appendChild(campo("Atividades exercidas (opcional)", txt));
+      container.appendChild(item);
+    });
+    // no máximo 3 empresas
+    const cheio = state.experiencias.length >= MAX_EXP;
+    document.getElementById("addExp").style.display = cheio ? "none" : "";
+    document.getElementById("expMaxHint").style.display = cheio ? "" : "none";
+  }
+  document.getElementById("addExp").addEventListener("click", function(){
+    if(state.experiencias.length >= MAX_EXP) return;
+    state.experiencias.push(normalizarExp(novaExp()));
+    renderExpList();
+    updatePerfilAutomatico();
+  });
+  renderExpList();
+
+  // ---------- foto (com recorte 3x4) ----------
+  const photoInput = document.getElementById("photoInput");
+  const photoBtn = document.getElementById("photoBtn");
+  const photoAdjustBtn = document.getElementById("photoAdjustBtn");
+  const photoRemove = document.getElementById("photoRemove");
+  const photoMini = document.getElementById("photoMini");
+
+  const cropOverlay = document.getElementById("cropOverlay");
+  const cropViewport = document.getElementById("cropViewport");
+  const cropImg = document.getElementById("cropImg");
+  const cropZoom = document.getElementById("cropZoom");
+  const cropCancelBtn = document.getElementById("cropCancelBtn");
+  const cropConfirmBtn = document.getElementById("cropConfirmBtn");
+
+  const VW = 225, VH = 300; // viewport size, proporção 3x4
+  const OUT_W = 300, OUT_H = 400; // resolução final da foto exportada
+  let cropBaseScale = 1, cropZoomFactor = 1, cropOffsetX = 0, cropOffsetY = 0;
+  let cropNatW = 0, cropNatH = 0;
+  let isDragging = false, dragStartX = 0, dragStartY = 0, dragOrigX = 0, dragOrigY = 0;
+
+  function clampOffset(){
+    const dispW = cropNatW * cropBaseScale * cropZoomFactor;
+    const dispH = cropNatH * cropBaseScale * cropZoomFactor;
+    cropOffsetX = Math.min(0, Math.max(VW - dispW, cropOffsetX));
+    cropOffsetY = Math.min(0, Math.max(VH - dispH, cropOffsetY));
+  }
+
+  function applyCropTransform(){
+    const scale = cropBaseScale * cropZoomFactor;
+    cropImg.style.width = (cropNatW * scale) + "px";
+    cropImg.style.height = (cropNatH * scale) + "px";
+    cropImg.style.left = cropOffsetX + "px";
+    cropImg.style.top = cropOffsetY + "px";
+  }
+
+  function openCropper(dataUrl){
+    const img = new Image();
+    img.onload = function(){
+      cropNatW = img.naturalWidth; cropNatH = img.naturalHeight;
+      cropBaseScale = Math.max(VW / cropNatW, VH / cropNatH);
+      cropZoomFactor = 1;
+      cropZoom.value = 1;
+      const dispW = cropNatW * cropBaseScale, dispH = cropNatH * cropBaseScale;
+      cropOffsetX = (VW - dispW) / 2;
+      cropOffsetY = (VH - dispH) / 2;
+      cropImg.src = dataUrl;
+      applyCropTransform();
+      cropOverlay.style.display = "flex";
+    };
+    img.src = dataUrl;
+  }
+
+  cropViewport.addEventListener("pointerdown", function(e){
+    isDragging = true;
+    cropViewport.classList.add("dragging");
+    dragStartX = e.clientX; dragStartY = e.clientY;
+    dragOrigX = cropOffsetX; dragOrigY = cropOffsetY;
+    cropViewport.setPointerCapture(e.pointerId);
+  });
+  cropViewport.addEventListener("pointermove", function(e){
+    if(!isDragging) return;
+    cropOffsetX = dragOrigX + (e.clientX - dragStartX);
+    cropOffsetY = dragOrigY + (e.clientY - dragStartY);
+    clampOffset();
+    applyCropTransform();
+  });
+  function stopDrag(){ isDragging = false; cropViewport.classList.remove("dragging"); }
+  cropViewport.addEventListener("pointerup", stopDrag);
+  cropViewport.addEventListener("pointercancel", stopDrag);
+
+  cropZoom.addEventListener("input", function(){
+    cropZoomFactor = parseFloat(cropZoom.value);
+    clampOffset();
+    applyCropTransform();
+  });
+
+  cropCancelBtn.addEventListener("click", function(){
+    cropOverlay.style.display = "none";
+    photoInput.value = "";
+  });
+
+  cropConfirmBtn.addEventListener("click", function(){
+    const scale = cropBaseScale * cropZoomFactor;
+    const sx = -cropOffsetX / scale;
+    const sy = -cropOffsetY / scale;
+    const sW = VW / scale;
+    const sH = VH / scale;
+    const canvas = document.createElement("canvas");
+    canvas.width = OUT_W; canvas.height = OUT_H;
+    const ctx = canvas.getContext("2d");
+    ctx.drawImage(cropImg, sx, sy, sW, sH, 0, 0, OUT_W, OUT_H);
+    state.foto = canvas.toDataURL("image/jpeg", 0.92);
+    photoMini.innerHTML = "";
+    const mini = document.createElement("img"); mini.src = state.foto; photoMini.appendChild(mini);
+    photoRemove.style.display = "inline";
+    photoAdjustBtn.style.display = "inline";
+    cropOverlay.style.display = "none";
+    render();
+  });
+
+  if(state.foto){
+    photoMini.innerHTML = "";
+    const savedMini = document.createElement("img"); savedMini.src = state.foto; photoMini.appendChild(savedMini);
+    photoRemove.style.display = "inline";
+    if(state.fotoOriginal) photoAdjustBtn.style.display = "inline";
+  }
+
+  photoBtn.addEventListener("click", function(){ photoInput.click(); });
+  photoInput.addEventListener("change", function(){
+    const file = photoInput.files[0];
+    if(!file) return;
+    const reader = new FileReader();
+    reader.onload = function(e){
+      state.fotoOriginal = e.target.result;
+      openCropper(state.fotoOriginal);
+    };
+    reader.readAsDataURL(file);
+  });
+  photoAdjustBtn.addEventListener("click", function(){
+    if(state.fotoOriginal) openCropper(state.fotoOriginal);
+  });
+  photoRemove.addEventListener("click", function(){
+    state.foto = null; state.fotoOriginal = null;
+    photoMini.innerHTML = "sem foto"; photoRemove.style.display = "none";
+    photoAdjustBtn.style.display = "none"; photoInput.value = ""; render();
+  });
+
+  // ---------- PDF em UMA página A4, sem espaços em branco ----------
+  // Mede o currículo com as medidas exatas da folha (210 x 297 mm, margens 14/16 mm) e
+  // escolhe o maior tamanho de texto que cabe numa página só. Espaçamentos, foto e
+  // barras usam "em", então tudo cresce junto; o que sobrar é distribuído entre as seções.
+  // Com muito conteúdo o texto diminui, mas não abaixo de 10pt (legível); só se mesmo
+  // assim não couber ele vai até 9pt e avisa para resumir o texto.
+  const FONTE_LEGIVEL = 10, FONTE_LIMITE = 9, FONTE_MAX = 15;
+  let fonteOriginal = null;
+
+  function alturaUmaPagina(fontePt){
+    const clone = pageEl.cloneNode(true);
+    clone.removeAttribute("id");
+    clone.querySelectorAll("[id]").forEach(function(el){ el.removeAttribute("id"); });
+    clone.style.cssText += ";position:absolute;left:-30000px;top:0;visibility:hidden;width:210mm;padding:0 16mm;" +
+      "min-height:0;margin:0;display:flex;flex-direction:column;box-shadow:none;font-size:" + fontePt + "pt;";
+    Array.prototype.forEach.call(clone.children, function(c){ c.style.flex = "0 0 auto"; });
+    document.body.appendChild(clone);
+    const h = clone.offsetHeight;
+    document.body.removeChild(clone);
+    return h / (96 / 25.4);   // em mm
+  }
+  function cabe(fontePt){ return alturaUmaPagina(fontePt) <= 264; }
+
+  // devolve false se o conteúdo não coube em 1 página nem com o menor texto
+  let tituloOriginal = null;
+  // "rian vinicius da silva" → "Currículo Rian Vinicius da Silva"
+  function nomeDoArquivo(){
+    const minusculas = ["da","das","de","do","dos","e"];
+    const nome = state.nome.trim().replace(/\s+/g, " ").toLowerCase().split(" ").filter(Boolean)
+      .map(function(p, i){ return (i > 0 && minusculas.indexOf(p) !== -1) ? p : p.charAt(0).toUpperCase() + p.slice(1); })
+      .join(" ")
+      .replace(/[\\/:*?"<>|]/g, "");   // caracteres que o Windows não aceita em nome de arquivo
+    return nome ? "Currículo " + nome : "Currículo";
+  }
+  function ajustarParaA4(){
+    if(fonteOriginal === null) fonteOriginal = pageEl.style.fontSize;
+    // nome sugerido do arquivo ao salvar o PDF: "Curriculo Nome da Pessoa"
+    if(tituloOriginal === null) tituloOriginal = document.title;
+    document.title = nomeDoArquivo();
+    const base = parseFloat(sizeSelectEl.value) || 10.5;
+    let lo = Math.min(FONTE_LEGIVEL, base), hi = FONTE_MAX, coube = true;
+    pageEl.classList.remove("compacto");
+    // antes de diminuir a letra, aperta o espaço entre linhas e seções
+    if(!cabe(lo)) pageEl.classList.add("compacto");
+    if(!cabe(lo)){
+      lo = FONTE_LIMITE;
+      coube = cabe(lo);
+      hi = Math.min(FONTE_LEGIVEL, base);
+    }
+    if(coube){
+      if(cabe(hi)) lo = hi;
+      else for(let i = 0; i < 12; i++){
+        const mid = (lo + hi) / 2;
+        if(cabe(mid)) lo = mid; else hi = mid;
+      }
+    }
+    pageEl.style.fontSize = lo.toFixed(2) + "pt";
+    pageEl.setAttribute("data-paginas", "1");
+    return coube;
+  }
+
+  function restaurarFonte(){
+    if(fonteOriginal !== null){ pageEl.style.fontSize = fonteOriginal; fonteOriginal = null; }
+    pageEl.classList.remove("compacto");
+    if(tituloOriginal !== null){ document.title = tituloOriginal; tituloOriginal = null; }
+  }
+
+  // vale também para quem imprime pelo menu do navegador (Ctrl+P)
+  window.addEventListener("beforeprint", ajustarParaA4);
+  window.addEventListener("afterprint", restaurarFonte);
+
+  document.getElementById("downloadPdfBtn").addEventListener("click", function(){
+    // no celular o currículo precisa estar visível na hora de imprimir
+    document.body.classList.add("show-preview");
+    updateToggleLabel();
+    if(!ajustarParaA4()){
+      alert("O currículo tem texto demais para caber em uma página com letra legível.\n\n" +
+        "Resuma as atividades das experiências ou remova itens menos importantes e tente de novo.");
+      restaurarFonte();
+      return;
+    }
+    setTimeout(function(){ window.print(); }, 50);
+  });
+
+  document.getElementById("clearAllBtn").addEventListener("click", function(){
+    if(!confirm("Apagar todos os dados preenchidos? Isso não pode ser desfeito.")) return;
+    try{ localStorage.removeItem(STORAGE_KEY); }catch(e){}
+    location.reload();
+  });
+
+  // ---------- celular: alternar entre formulário e currículo ----------
+  const mobileToggle = document.getElementById("mobileToggle");
+  function updateToggleLabel(){
+    mobileToggle.textContent = document.body.classList.contains("show-preview") ? "Editar dados" : "Ver currículo";
+  }
+  mobileToggle.addEventListener("click", function(){
+    document.body.classList.toggle("show-preview");
+    updateToggleLabel();
+    window.scrollTo(0, 0);
+  });
+
+  function escapeHtml(str){ const div = document.createElement("div"); div.textContent = str; return div.innerHTML; }
+
+  function calcIdade(dataStr){
+    const m = (dataStr || "").trim().match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
+    if(!m) return null;
+    const day = parseInt(m[1],10), month = parseInt(m[2],10)-1, year = parseInt(m[3],10);
+    const birth = new Date(year, month, day);
+    if(isNaN(birth.getTime()) || birth.getMonth() !== month || birth.getDate() !== day) return null;
+    const today = new Date();
+    let age = today.getFullYear() - birth.getFullYear();
+    const mDiff = today.getMonth() - birth.getMonth();
+    if(mDiff < 0 || (mDiff === 0 && today.getDate() < birth.getDate())) age--;
+    if(age < 0 || age > 130) return null;
+    return age;
+  }
+
+  function render(){
+    document.getElementById("pv-nome").textContent = state.nome.trim() ? state.nome.toUpperCase() : "SEU NOME COMPLETO";
+
+    const fotoEl = document.getElementById("pv-foto");
+    const dadosWrap = document.getElementById("dadosWrap");
+    if(state.foto){ fotoEl.src = state.foto; fotoEl.style.display = "block"; dadosWrap.style.paddingRight = "7.8em"; }
+    else { fotoEl.style.display = "none"; dadosWrap.style.paddingRight = "0"; }
+
+    const enderecoPartes = [state.logradouro, state.bairro, state.cidade].map(s => (s || "").trim()).filter(Boolean);
+    // o CEP serve só para buscar a cidade; não aparece no currículo
+    document.getElementById("pv-endereco").innerHTML = enderecoPartes.length ? "<b>Endereço:</b> " + escapeHtml(enderecoPartes.join(" - ")) : "";
+    document.getElementById("pv-endereco").style.display = enderecoPartes.length ? "" : "none";
+
+    const telWrap = document.getElementById("pv-telefones"); telWrap.innerHTML = "";
+    state.telefones.forEach(function(t, i){
+      if(!t.trim()) return;
+      const d = document.createElement("div"); d.className = "cv-line";
+      const wa = state.telefonesWhats[i] !== false ? '<svg class="cv-wa" viewBox="0 0 24 24" aria-label="WhatsApp"><path fill="#25D366" d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg>' : "";
+      d.innerHTML = "<b>Telefone:</b> " + escapeHtml(t) + wa; telWrap.appendChild(d);
+    });
+
+    document.getElementById("pv-email").innerHTML = state.email ? "<b>E-mail:</b> " + escapeHtml(state.email) : "";
+    document.getElementById("pv-email").style.display = state.email.trim() ? "" : "none";
+    document.getElementById("pv-estadoCivil").innerHTML = state.estadoCivil ? "<b>Estado Civil:</b> " + escapeHtml(state.estadoCivil) : "";
+    document.getElementById("pv-estadoCivil").style.display = state.estadoCivil.trim() ? "" : "none";
+    document.getElementById("pv-nascimento").innerHTML = state.nascimento ? "<b>Data de Nascimento:</b> " + escapeHtml(state.nascimento) : "";
+    document.getElementById("pv-nascimento").style.display = state.nascimento.trim() ? "" : "none";
+    const idade = calcIdade(state.nascimento);
+    document.getElementById("pv-idade").innerHTML = idade !== null ? "<b>Idade:</b> " + idade + " anos" : "";
+    document.getElementById("pv-idade").style.display = idade !== null ? "" : "none";
+    document.getElementById("pv-nacionalidade").innerHTML = state.nacionalidade ? "<b>Nacionalidade:</b> " + escapeHtml(state.nacionalidade) : "";
+    document.getElementById("pv-nacionalidade").style.display = state.nacionalidade.trim() ? "" : "none";
+
+    document.getElementById("pv-objetivo").innerHTML = state.objetivo ? escapeHtml(state.objetivo) : "";
+    document.getElementById("block-perfil").style.display = state.objetivo.trim() ? "" : "none";
+
+    const escEl = document.getElementById("pv-escolaridade"); escEl.innerHTML = "";
+    const escItems = state.escolaridade.map(escolaridadeTexto).filter(Boolean);
+    escItems.forEach(function(e){ const li = document.createElement("li"); li.textContent = e; escEl.appendChild(li); });
+    document.getElementById("block-escolaridade").style.display = escItems.length ? "" : "none";
+
+    const cursosEl = document.getElementById("pv-cursos"); cursosEl.innerHTML = "";
+    const cursoItems = state.cursos.filter(c=>c.trim());
+    cursoItems.forEach(function(c){ const li = document.createElement("li"); li.textContent = c; cursosEl.appendChild(li); });
+    document.getElementById("block-cursos").style.display = cursoItems.length ? "" : "none";
+
+    const expEl = document.getElementById("pv-experiencias"); expEl.innerHTML = "";
+    const expItems = state.experiencias.filter(e=>e.empresa.trim()||e.cargo.trim()||e.periodo.trim()||e.atividades.trim());
+    expItems.forEach(function(e){
+      const block = document.createElement("div"); block.className = "cv-exp-block";
+      block.innerHTML =
+        (e.empresa ? '<div class="cv-line">Empresa: <span class="cv-empresa-destaque">'+escapeHtml(e.empresa)+'</span></div>' : '') +
+        (e.periodo ? '<div class="cv-line">Período: '+escapeHtml(e.periodo)+'</div>' : '') +
+        (e.cargo ? '<div class="cv-line">Cargo: '+escapeHtml(e.cargo)+'</div>' : '') +
+        (e.atividades ? '<div class="cv-line"><b>Atividades Exercidas:</b> '+escapeHtml(e.atividades).replace(/\n/g,"<br>")+'</div>' : '');
+      expEl.appendChild(block);
+    });
+    document.getElementById("block-exp").style.display = expItems.length ? "" : "none";
+
+    document.getElementById("pv-qualificacoes").innerHTML = state.qualificacoes ? escapeHtml(state.qualificacoes).replace(/\n/g,"<br>") : "";
+    document.getElementById("block-qualificacoes").style.display = state.qualificacoes.trim() ? "" : "none";
+
+    document.getElementById("pv-consideracoes").innerHTML = state.consideracoes ? escapeHtml(state.consideracoes).replace(/\n/g,"<br>") : "";
+    save();
+  }
+
+  render();
+})();
+
+// funciona offline e permite instalar como app (quando hospedado com sw.js)
+if("serviceWorker" in navigator && location.protocol === "https:"){
+  window.addEventListener("load", function(){
+    navigator.serviceWorker.register("sw.js").catch(function(){});
+  });
+}
+</script>
+
+</body>
+</html>
