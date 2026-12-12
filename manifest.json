@@ -1,4 +1,5 @@
 {
+  "id": "./",
   "name": "Gerador de Currículo",
   "short_name": "Currículo",
   "description": "Crie seu currículo e baixe em PDF (A4).",
@@ -40,5 +41,10 @@
       "type": "image/png",
       "purpose": "any"
     }
+  ],
+  "categories": [
+    "productivity",
+    "business",
+    "utilities"
   ]
 }
